@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs>
+<marker id="m0D9488" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0D9488"/></marker>
+<marker id="m7C3AED" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/></marker>
+</defs>
+<rect width="1200" height="627" fill="#FFFFFF"/>
+<text x="40" y="72.2" text-anchor="start" font-size="32" font-weight="700" fill="#111827">Each record pins two hashes: the code and its meaning</text>
+<rect x="40" y="130" width="380" height="240" rx="14" fill="#CCFBF1" fill-opacity="1" stroke="#0D9488" stroke-width="3"/>
+<text x="230.0" y="193.4" text-anchor="middle" font-size="24" font-weight="700" fill="#134E4A">THE RECORD</text>
+<text x="230.0" y="220.0" text-anchor="middle" font-size="20" font-weight="400" fill="#134E4A">a signed Markdown file</text>
+<text x="230.0" y="246.0" text-anchor="middle" font-size="20" font-weight="400" fill="#134E4A">change_hash</text>
+<text x="230.0" y="272.0" text-anchor="middle" font-size="20" font-weight="400" fill="#134E4A">glossary_hash</text>
+<text x="230.0" y="298.0" text-anchor="middle" font-size="20" font-weight="400" fill="#134E4A">complies_with: accepted ids</text>
+<text x="230.0" y="324.0" text-anchor="middle" font-size="20" font-weight="400" fill="#134E4A">kind: full or light</text>
+<rect x="720" y="130" width="440" height="96" rx="14" fill="#F3F4F6" fill-opacity="1" stroke="#6B7280" stroke-width="3"/>
+<text x="940.0" y="172.8" text-anchor="middle" font-size="24" font-weight="700" fill="#111827">CODE VERSION</text>
+<text x="940.0" y="200.3" text-anchor="middle" font-size="21" font-weight="400" fill="#111827">the files as they were when signed</text>
+<rect x="720" y="274" width="440" height="96" rx="14" fill="#E2E8F0" fill-opacity="1" stroke="#334155" stroke-width="3"/>
+<text x="940.0" y="316.8" text-anchor="middle" font-size="24" font-weight="700" fill="#0F172A">GLOSSARY VERSION</text>
+<text x="940.0" y="344.4" text-anchor="middle" font-size="21" font-weight="400" fill="#0F172A">the meanings as they were when signed</text>
+<polyline points="420,178 720,178" fill="none" stroke="#0D9488" stroke-width="4" stroke-linejoin="round" marker-end="url(#m0D9488)"/>
+<rect x="493.5" y="147" width="153" height="26" rx="6" fill="#FFFFFF"/>
+<text x="570.0" y="165.6" text-anchor="middle" font-size="16" font-weight="700" fill="#0D9488">rebuilds the code</text>
+<polyline points="420,322 720,322" fill="none" stroke="#7C3AED" stroke-width="4" stroke-linejoin="round" marker-end="url(#m7C3AED)"/>
+<rect x="481.0" y="291" width="178" height="26" rx="6" fill="#FFFFFF"/>
+<text x="570.0" y="309.6" text-anchor="middle" font-size="16" font-weight="700" fill="#7C3AED">rebuilds the meaning</text>
+<rect x="40" y="400" width="1120" height="132" rx="14" fill="#EDE9FE" fill-opacity="1" stroke="#7C3AED" stroke-width="3"/>
+<text x="600.0" y="448.4" text-anchor="middle" font-size="24" font-weight="700" fill="#2E1065">A GLOSSARY ENTRY carries its lineage, in plain fields</text>
+<text x="600.0" y="475.0" text-anchor="middle" font-size="20" font-weight="400" fill="#2E1065">version + supersedes (the version it replaces)  -  related terms  -  context</text>
+<text x="600.0" y="501.0" text-anchor="middle" font-size="20" font-weight="400" fill="#2E1065">introduced_by: the record id that added or changed the term</text>
+<text x="40" y="576.3" text-anchor="start" font-size="18" font-weight="700" fill="#4B5563">Pinned versions must stay retrievable in version control. This reduces drift; it does not prove meaning is preserved.</text>
+</svg>
