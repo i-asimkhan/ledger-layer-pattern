@@ -6,7 +6,7 @@ from ledger import audit as audit_mod
 from ledger import check as check_mod
 from ledger import draft as draft_mod
 from ledger.policy import Policy, glob_to_regex
-from ledger.records import Record, change_hash, find
+from ledger.records import Record, change_hash, find, glossary_hash
 
 from conftest import commit_change, git
 
@@ -185,3 +185,91 @@ def test_attest_computes_edited_flag(repo):
     policy = Policy.load(repo)
     rec = draft_mod.draft(repo, policy, [VIEW], "A change")
     assert audit_mod.attest(repo, find(repo / policy.records_dir, rec.id), "Avery").meta["edited_by_builder"] is False
+
+
+# ---- v0.2: conformance, light records, pinned glossary ------------------
+RULE_RECORD = "0100-keep-the-model-independent-of-the-view.md"
+
+
+def accept_demo_rule(root):
+    """Put the rule record that ships with the demo app on main, then return to the feature branch."""
+    shipped = Path(__file__).resolve().parent.parent / "demo-app" / "records" / RULE_RECORD
+    git(root, "checkout", "main")
+    commit_change(root, f"records/{RULE_RECORD}", shipped.read_text(encoding="utf-8"))
+    git(root, "checkout", "feature")
+    git(root, "merge", "main")
+
+
+def test_conformance_rule_passes(repo):
+    accept_demo_rule(repo)
+    commit_change(repo, MODEL, "import math\n")
+    rec = full_flow(repo, [MODEL])
+    assert rec.meta["audit"]["checks"]["conformance"]["result"] == "pass"
+    assert result(repo)[MODEL].ok
+
+
+@pytest.mark.parametrize("line", ["import app.view.order_view", "from app.view import order_view",
+                                  "from app import view", "from ..view import order_view", "from .. import view"])
+def test_conformance_rule_refuses_a_forbidden_import(repo, line):
+    """The record is honest and its hash matches, but the code breaks an accepted decision."""
+    accept_demo_rule(repo)
+    commit_change(repo, MODEL, line + "\n")
+    with pytest.raises(SystemExit, match="model-not-view"):
+        full_flow(repo, [MODEL])
+    problems = result(repo)[MODEL].problems
+    assert any("model-not-view" in p for p in problems) and not any("drifted" in p for p in problems)
+
+
+def test_gate_uses_the_base_rules_even_if_the_branch_deletes_them(repo):
+    accept_demo_rule(repo)
+    (repo / "records" / RULE_RECORD).unlink()
+    commit_change(repo, MODEL, "from app.view import order_view\n")
+    full_flow(repo, [MODEL])  # this audit passes, because the rule is gone from the branch
+    findings = result(repo)
+    assert any("model-not-view" in p for p in findings[MODEL].problems)
+    assert not findings[f"records/{RULE_RECORD}"].ok
+
+
+def test_an_accepted_rule_cannot_be_removed_on_its_own(repo):
+    """Otherwise one change could remove the rule, and a later one could break it."""
+    accept_demo_rule(repo)
+    rec = Record.load(repo / "records" / RULE_RECORD)
+    rec.meta["conformance_rules"] = []
+    rec.save()
+    git(repo, "commit", "-am", "remove the rule, change nothing else")
+    assert not result(repo)[f"records/{RULE_RECORD}"].ok
+
+
+def test_a_rule_that_cannot_be_checked_fails_closed(repo):
+    accept_demo_rule(repo)
+    commit_change(repo, MODEL, "def broken(:\n")
+    assert any("cannot check" in p for p in result(repo)[MODEL].problems)
+
+
+def test_light_record(repo):
+    accept_demo_rule(repo)
+    commit_change(repo, VIEW, "# typo fixed\n")
+    policy = Policy.load(repo)
+    rec = draft_mod.draft(repo, policy, [VIEW], "Fix a typo", kind="light", complies_with=["0100"])
+    assert "## Decision" not in rec.body
+    rec.body = "# Fix a typo\n\nComment only. No new decision.\n"
+    audit_mod.attest(repo, rec, "Avery Builder")
+    audit_mod.audit(repo, policy, rec, "Sam Auditor")
+    assert result(repo)[VIEW].ok
+    rec.meta["complies_with"] = ["9999"]
+    rec.meta["terms_introduced"] = ["new term"]
+    rec.save()
+    problems = result(repo)[VIEW].problems
+    assert any("9999" in p for p in problems) and any("cannot introduce" in p for p in problems)
+
+
+def test_attest_pins_the_glossary(repo):
+    commit_change(repo, VIEW, "# changed\n")
+    rec = full_flow(repo, [VIEW])
+    pinned = rec.meta["glossary_hash"]
+    assert pinned and pinned == glossary_hash(repo)
+    glossary = repo / "GLOSSARY.md"
+    glossary.write_text(glossary.read_text(encoding="utf-8") + "\nA later change.\n", encoding="utf-8")
+    assert Record.load(rec.path).meta["glossary_hash"] == pinned != glossary_hash(repo)
+    glossary.unlink()
+    assert glossary_hash(repo) is None

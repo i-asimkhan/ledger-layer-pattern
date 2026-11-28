@@ -11,7 +11,9 @@ columns as typical descriptions.
 | **IV&V** (NASA; IEEE independence) | Independent verification and validation throughout the software lifecycle; technical, managerial and financial independence | Cheap adoption for ordinary teams; a lightweight, repository-level evidence trail | A software-team adaptation: mirror audit roles, a gate in the pipeline, tiers from small team to external audit |
 | **The intent ledger** (Osmani) | The team writes down the reasons for decisions, so people and tools can read them | Independent checking of what was written | A layer that creates the evidence by default, plus independent audit on top |
 | **The Reasoning Ledger** ([Ken W Alger](https://dev.to/kenwalger/designing-a-reasoning-ledger-record-22eo)) | Why an AI agent made a decision, with the evidence and the alternatives it rejected | A signing builder, enforcement and independent audit. This is by design: it "witnesses, it does not enforce" | A close cousin. The same "keep the why" idea, applied here to code changes, with attestation, a gate and an audit layer |
-| **This pattern** | A drafted, attested, hash-pinned record; independent audit of three kinds; a gate; audit depth set by irreversibility | Everything outside the repository (operations, keys, infrastructure); a guarantee that audited work is correct | |
+| **Architecture fitness functions** ([Ford, Parsons, Kua and Sadalage](https://evolutionaryarchitecture.com/)) | Automated checks that the code keeps to its intended architecture | Who decided, why, and whether people understand it | Rules tied to the accepted decision behind them, read from the base branch, alongside a human audit |
+| **This pattern** | A drafted, attested record, full or light, that pins the code and the glossary; four audit checks; a gate; audit depth set by irreversibility | Everything outside the repository (operations, keys, infrastructure); a guarantee that audited work is correct | |
 
-See [SOURCES.md](SOURCES.md) for the references behind the ADR, IV&V and intent-ledger rows. The
+See [SOURCES.md](SOURCES.md) for the references behind the ADR, IV&V, intent-ledger,
+Reasoning Ledger and fitness-function rows. The
 code-review and change-management rows are general descriptions, not claims from a specific source.

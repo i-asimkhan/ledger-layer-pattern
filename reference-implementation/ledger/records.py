@@ -32,6 +32,12 @@ def change_hash(root: Path, covers: list) -> str:
     return sha256_text("\n".join(lines))
 
 
+def glossary_hash(root: Path):
+    """Hash of GLOSSARY.md as it stands now, or None if the project has no glossary."""
+    f = Path(root) / "GLOSSARY.md"
+    return sha256_text(f.read_text(encoding="utf-8").replace("\r\n", "\n")) if f.is_file() else None
+
+
 class Record:
     def __init__(self, path: Path, meta: dict, body: str):
         self.path, self.meta, self.body = Path(path), meta, body
@@ -42,7 +48,11 @@ class Record:
 
     @classmethod
     def load(cls, path) -> "Record":
-        m = _FRONT.match(Path(path).read_text(encoding="utf-8").replace("\r\n", "\n"))
+        return cls.parse(path, Path(path).read_text(encoding="utf-8"))
+
+    @classmethod
+    def parse(cls, path, text: str) -> "Record":
+        m = _FRONT.match(text.replace("\r\n", "\n"))
         if not m:
             raise ValueError(f"{path}: record has no YAML front matter")
         return cls(path, yaml.safe_load(m.group(1)) or {}, m.group(2))

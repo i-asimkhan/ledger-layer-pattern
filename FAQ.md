@@ -15,7 +15,8 @@ builds on that idea and adds four things an ADR does not give you by itself:
 ## Is this new?
 
 The parts are not. The pattern builds on architecture decision records, independent verification and validation
-(IV&V) and the IIA Three Lines Model. Ken W Alger's [Reasoning Ledger](https://dev.to/kenwalger/designing-a-reasoning-ledger-record-22eo), which
+(IV&V), the IIA Three Lines Model and, since v0.2, architecture fitness functions
+([*Building Evolutionary Architectures*](https://evolutionaryarchitecture.com/)). Ken W Alger's [Reasoning Ledger](https://dev.to/kenwalger/designing-a-reasoning-ledger-record-22eo), which
 records why AI agents decide what they do, is a close cousin. What is proposed here is the combination: a record for
 every change that needs one, signed by a builder, checked by a gate and audited by someone else.
 
@@ -31,10 +32,44 @@ problem this pattern is aimed at.
 
 It adds work, and I won't pretend otherwise. Three things keep it manageable: the Ledger drafts the record
 for you, audit depth scales with how hard a change is to undo (under the default policy, an easy change needs
-only the automatic consistency check; hard and irreversible changes also need an explain-back, and
+only the automatic consistency and conformance checks; hard and irreversible changes also need an explain-back, and
 irreversible ones an independent stress test), and you can start with one risky area instead of the whole codebase. The
 argument for the cost is that building has become cheaper, and part of that saving is worth reinvesting in
 assurance. That is an argument, not a measurement. I do not have cost data.
+
+## Doesn't this create more paperwork?
+
+It would if every change needed a full record. Since v0.2, only a change that makes a **new decision** needs one. Other
+changes can use a **light record**: the files, the hash, the signature and the accepted records they follow. The
+auditor checks that a light record isn't hiding a new decision (SPEC 2.6 to 2.8 and 5.7).
+
+## A hash only proves the record matches the code. What stops a change from breaking an earlier decision?
+
+In v0.1, only the auditor's judgement did. That gap was raised in the r/softwarearchitecture discussion (Nov 2026).
+Since v0.2, an accepted decision can carry **conformance rules**, such as "module `orders` must not import from
+`billing`". The gate reads them from the base branch, so a change can't delete the rule it breaks (SPEC 5.6 and 6.4).
+Not every decision can be written as a rule, and the rest still depend on people. The record explains the decision and
+the rules check the code, so you need both.
+
+## Why not check conformance before the code is written?
+
+You can. An agent harness or a pre-commit hook can run the rules early, for fast feedback. But whoever makes the change
+often controls those tools too. The gate in CI is the independent check, so it's the one that counts (SPEC 6.5).
+
+## What about agents inventing their own shorthand?
+
+Shorthand is fine while an agent is working, but not in a record that is kept. Records use plain language or terms from
+`GLOSSARY.md`, and each record pins the glossary version it was written with. In the explain-back, the auditor checks
+that the meaning is clear from the record and that glossary alone (SPEC section 10). Records aren't stored as
+embeddings, because a person has to read what they sign. Embeddings can still be used as a search index.
+
+## Can't the glossary drift just like the records?
+
+Yes. That's why a term changes only through a full, audited record. A new meaning becomes a new version and never
+replaces the old one. Each term also records its history and related terms (SPEC 10.4 to 10.9). This reduces drift, but
+**it doesn't prove that meaning is preserved**. SPEC section 11 lists what is still open: context seeds, pinning terms in
+agent harnesses, a standard for reported agent activity, and a structured context-window schema. Ideas are welcome in
+[Discussions](https://github.com/i-asimkhan/ledger-layer-pattern/discussions).
 
 ## How is this different from Osmani's intent ledger?
 
