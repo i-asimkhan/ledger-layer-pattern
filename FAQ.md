@@ -12,6 +12,13 @@ builds on that idea and adds four things an ADR does not give you by itself:
 3. the builder **attests** to it, and the record shows whether they edited the draft;
 4. a different person **audits** it, and a **gate** refuses changes without an audited record.
 
+## Is this new?
+
+The parts are not. The pattern builds on architecture decision records, independent verification and validation
+(IV&V) and the IIA Three Lines Model. Ken W Alger's [Reasoning Ledger](https://dev.to/kenwalger/designing-a-reasoning-ledger-record-22eo), which
+records why AI agents decide what they do, is a close cousin. What is proposed here is the combination: a record for
+every change that needs one, signed by a builder, checked by a gate and audited by someone else.
+
 ## Isn't this code review?
 
 Code review looks at a diff. The audit here checks the *record against the work*, and it goes further than
