@@ -15,7 +15,7 @@ def cmd_draft(a):
     files = a.files or [p for p in check_mod.changed_files(root, a.base) if not policy.ignored(p)]
     if not files:
         raise SystemExit("no files to cover: pass --files, or make a change relative to --base")
-    rec = draft_mod.draft(root, policy, files, a.title, a.spec or "")
+    rec = draft_mod.draft(root, policy, files, a.title, a.spec or "", a.kind, a.complies_with)
     print(f"drafted {rec.path.relative_to(root).as_posix()}  (reversibility: {rec.meta['reversibility']})")
     print("next: edit the record so it is true, then run: ledger attest", rec.id, "--by <your name>")
 
@@ -50,7 +50,7 @@ def cmd_check(a):
         for w in f.warnings:
             print(f"      ! warning: {w}")
     failed = sum(not f.ok for f in findings)
-    print(f"gate: {'FAIL' if failed else 'PASS'} ({failed} of {len(findings)} changed file(s) not covered by a signed, audited record)"
+    print(f"gate: {'FAIL' if failed else 'PASS'} ({failed} of {len(findings)} file(s) refused)"
           if failed else f"gate: PASS ({len(findings)} changed file(s) covered by signed, audited records)")
     return 1 if failed else 0
 
@@ -65,6 +65,10 @@ def main(argv=None):
     d.add_argument("--files", nargs="*", help="files the record covers (default: files changed vs --base)")
     d.add_argument("--base", default="main")
     d.add_argument("--spec", help="link or id of the spec or story")
+    d.add_argument("--kind", choices=["full", "light"], default="full",
+                   help="light: the change makes no new decision")
+    d.add_argument("--complies-with", nargs="*", default=[], metavar="ID",
+                   help="accepted records this change follows")
     d.set_defaults(func=cmd_draft)
 
     t = sub.add_parser("attest", help="the builder signs the record")

@@ -29,7 +29,8 @@ def _next_id(records_dir: Path) -> str:
     return f"{(max(ids) + 1) if ids else 1:04d}"
 
 
-def draft(root: Path, policy: Policy, files: list, title: str, spec: str = "") -> Record:
+def draft(root: Path, policy: Policy, files: list, title: str, spec: str = "", kind: str = "full",
+          complies_with=()) -> Record:
     root = Path(root)
     sizes = {}
     for rel in files:
@@ -38,17 +39,24 @@ def draft(root: Path, policy: Policy, files: list, title: str, spec: str = "") -
     sections = template_sections(sizes)
     body = (f"# {title}\n\n## Context\n\n{sections['context']}\n\n## Decision\n\n{sections['decision']}\n\n"
             f"## Alternatives considered\n\n{sections['alternatives']}\n\n## Consequences\n\n{sections['consequences']}\n")
+    if kind == "light":  # no new decision, so no decision text
+        body = f"# {title}\n\nTODO: one line on what changed, and why it makes no new decision.\n"
     records_dir = root / policy.records_dir
     records_dir.mkdir(parents=True, exist_ok=True)
     rid = _next_id(records_dir)
     meta = {
         "id": rid,
+        "kind": kind,
         "title": title,
         "status": "proposed",
         "covers": sorted(files),
+        "complies_with": list(complies_with),
         "spec": spec or None,
         "reversibility": policy.level_for_paths(files),
         "change_hash": change_hash(root, files),
+        "glossary_hash": None,  # pinned when the builder attests
+        "terms_introduced": [],
+        "conformance_rules": [],
         "drafted_by": DRAFTER,
         "draft_body_hash": sha256_text(body),
         "attested_by": None,

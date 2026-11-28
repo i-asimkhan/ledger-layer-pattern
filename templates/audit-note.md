@@ -18,11 +18,13 @@ What was examined, and which version (hash or commit).
 ## Reversibility and depth
 
 Reversibility: easy | hard | cannot be undone
-Checks required by the policy for that level: [consistency | + explain-back | + stress test]
+Checks required by the policy for that level: [consistency + conformance | + explain-back | + stress test]
 
 ## Checks performed
 
 - Consistency: [pass | fail, and how it was checked]
+- Conformance: [pass | fail, and which accepted rules were run]
+- Record kind (full or light) confirmed: [yes | no, and why]
 - Explain-back: [who asked, and a short note of what the builder explained, in their own words]
 - Stress / adversarial testing: [what was run, and the result]
 

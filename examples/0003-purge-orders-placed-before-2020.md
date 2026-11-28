@@ -1,12 +1,17 @@
 ---
 id: '0003'
+kind: full
 title: Purge orders placed before 2020
 status: attested
 covers:
 - db/migrations/002_purge_old_orders.sql
+complies_with: []
 spec: BAKE-21
 reversibility: cannot_undo
 change_hash: sha256:deb97cc3dd327748f68a0f43d75abaa5b49b1ed8bfc0716f8c4a9d4ab7d64a69
+glossary_hash: sha256:98e4f12dd65dc52b3808d5380752c56a1c204c108f7ce5bad31ebe7e09791f2f
+terms_introduced: []
+conformance_rules: []
 drafted_by: template
 draft_body_hash: sha256:ee2ce9419b8e8610fcd6769e2f6a105c9d8f64a57e3465a3da710adcd03e0265
 attested_by: Jordan Lee
@@ -18,6 +23,9 @@ audit:
   status: needs-changes
   checks:
     consistency:
+      done: true
+      result: pass
+    conformance:
       done: true
       result: pass
     explain_back:

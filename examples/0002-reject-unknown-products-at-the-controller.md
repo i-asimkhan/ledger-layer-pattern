@@ -1,13 +1,18 @@
 ---
 id: '0002'
+kind: full
 title: Reject unknown products at the controller
 status: accepted
 covers:
 - app/controller/order_controller.py
 - app/model/order.py
+complies_with: []
 spec: BAKE-15
 reversibility: hard
 change_hash: sha256:6c0f043bba90481101e6c3c2393450473494930f992598adac7247a7c8d7a74e
+glossary_hash: sha256:98e4f12dd65dc52b3808d5380752c56a1c204c108f7ce5bad31ebe7e09791f2f
+terms_introduced: []
+conformance_rules: []
 drafted_by: template
 draft_body_hash: sha256:b15d9efd27000986a1b1e2259422d9fbc9fca4ccc021513168581d2541fbb188
 attested_by: Avery Baker
@@ -19,6 +24,9 @@ audit:
   status: pass
   checks:
     consistency:
+      done: true
+      result: pass
+    conformance:
       done: true
       result: pass
     explain_back:

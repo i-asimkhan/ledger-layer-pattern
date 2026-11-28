@@ -27,7 +27,7 @@ on pull requests to this repository through [`gate-demo.yml`](../.github/workflo
 ## The CLI
 
 ```text
-ledger draft  --title "..." [--files a b ...] [--spec ID]
+ledger draft  --title "..." [--files a b ...] [--spec ID] [--kind full|light] [--complies-with ID ...]
 ledger attest ID --by "Builder Name"
 ledger audit  ID --auditor "Another Person" [--explain-back "..."] [--stress "..."] [--status pass|needs-changes]
 ledger check  [--base main]        # the gate; exit code 1 on failure
@@ -40,6 +40,17 @@ Use `--root <folder>` to point at a project that has a `ledger.yml`.
 Markdown with YAML front matter, readable by people and checkable by the gate. See
 [`../examples/`](../examples/) and [`../templates/`](../templates/). "Edited by builder" is computed
 from the text, not self-reported. The change hash is a hash of the covered files' contents.
+
+A **light record** is for a change that makes no new decision. `ledger attest` also pins a hash of `GLOSSARY.md`, if the
+project has one.
+
+## Conformance rules
+
+An accepted record can carry rules. The demo has one, in
+[record 0100](demo-app/records/0100-keep-the-model-independent-of-the-view.md): the model must not import the view. The
+gate reads rules from the base branch and runs them itself, without relying on the audit's result. It treats a rule it
+can't check as broken, and refuses any change to the text, status or rules of an accepted record. There is one rule
+type, `forbidden_import`, for static Python imports. Use a tool such as ArchUnit or dependency-cruiser for real projects.
 
 ## The policy file: `ledger.yml`
 
@@ -63,29 +74,35 @@ shows the workflow. Notes:
 
 - The action fetches the base branch and the history it needs itself, so a plain `actions/checkout` works.
   `fetch-depth: 0` on checkout makes it a little faster.
-- The tag `v0.1` does not exist until the first release is made. Until then, use a commit SHA or `@main`.
+- The `v0.1` tag doesn't include conformance, light records or glossary pinning. Until v0.2 is released, use a commit SHA
+  or `@main` to try them.
 - Run it on `pull_request` events, or set the `base` input.
 
 ## Tests
 
 ```bash
-pytest        # 14 tests
+pytest        # 25 tests
 ```
 
 They cover the policy, the hash, and the gate: missing record, unattested, unaudited, passing flow, drift,
 auditing your own work, depth by reversibility, the policy being read from the base branch, a pull request that
-tries to loosen its own gate, first adoption (no policy on the base branch yet), the zero-edit flag and the
-computed "edited" flag.
+tries to loosen its own gate, first adoption (no policy on the base branch yet), the zero-edit flag, the
+computed "edited" flag, conformance (one passing case, and five ways to write the forbidden import), attempts to delete
+or remove an accepted rule, light records and the pinned glossary.
 
 ## Limits (honest)
 
 - **A "signature" is a typed name.** The demo does not verify who anyone is. A real setup ties attest and audit
   to verified accounts: pull request approvals by named people, branch protection, signed commits.
 - The change hash covers whole files, not a diff.
-- Records are not locked after audit. SPEC 2.5 says the decision text should be frozen once accepted. A pull
-  request could also edit an existing record, because the gate reads records from the branch under test. Use code
-  owners or repository rules to protect `records/`.
+- The gate freezes the text, status and rules of records already accepted on the base branch. It doesn't audit a **new**
+  record that covers none of the changed files, so a pull request could add an unaudited rule. Use code owners or
+  repository rules to protect `records/`.
+- The demo can't supersede a record, so its rule can't be retired.
+- Nothing controls changes to the glossary, checks for undefined terms, or confirms that a pinned glossary version can
+  still be retrieved. The demo policy also ignores `.md` files, so glossary edits don't need a record there. SPEC 10.4
+  says they should.
 - **The demo does not draft diagrams.** The Ledger drafts the record, links the spec and hashes the change. It does
   not propose diagram updates (SPEC 3.2b).
 - It checks files in the repository. It cannot see operations, credentials or infrastructure.
-- The package is about 400 lines including the CLI and comments, so it is small enough to read in one sitting.
+- The package is about 550 lines including the CLI and comments, so it is small enough to read in one sitting.
