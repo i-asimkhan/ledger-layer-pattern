@@ -42,14 +42,14 @@
 <rect x="498.5" y="407" width="203" height="26" rx="6" fill="#FFFFFF"/>
 <text x="600.0" y="425.6" text-anchor="middle" font-size="16" font-weight="700" fill="#D97706">6  the builder explains</text>
 <polyline points="1060,484 600,484" fill="none" stroke="#DC2626" stroke-width="3" stroke-linejoin="round" marker-end="url(#mDC2626)"/>
-<rect x="616.0" y="455" width="428" height="26" rx="6" fill="#FFFFFF"/>
-<text x="830.0" y="473.6" text-anchor="middle" font-size="16" font-weight="700" fill="#DC2626">7  record audit: consistency, explain-back, stress</text>
+<rect x="591.5" y="455" width="477" height="26" rx="6" fill="#FFFFFF"/>
+<text x="830.0" y="473.6" text-anchor="middle" font-size="16" font-weight="700" fill="#DC2626">7  audit: consistency, conformance, explain-back, stress</text>
 <polyline points="830,532 600,532" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#m334155)"/>
-<rect x="622.0" y="503" width="186" height="26" rx="6" fill="#FFFFFF"/>
-<text x="715.0" y="521.6" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">8  base-branch policy</text>
+<rect x="588.5" y="503" width="253" height="26" rx="6" fill="#FFFFFF"/>
+<text x="715.0" y="521.6" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">8  base-branch policy + rules</text>
 <polyline points="830,580 600,580" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#m334155)"/>
-<rect x="617.5" y="551" width="195" height="26" rx="6" fill="#FFFFFF"/>
-<text x="715.0" y="569.6" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">9  check record + hash</text>
+<rect x="588.5" y="551" width="253" height="26" rx="6" fill="#FFFFFF"/>
+<text x="715.0" y="569.6" text-anchor="middle" font-size="16" font-weight="700" fill="#334155">9  check record, hash + rules</text>
 <rect x="40" y="610" width="1120" height="150" rx="6" fill="#FFFFFF" fill-opacity="1" stroke="#4B5563" stroke-opacity="1" stroke-width="2" stroke-dasharray="10 6"/>
 <text x="54" y="635.0" text-anchor="start" font-size="17" font-weight="700" fill="#4B5563">alt</text>
 <text x="110" y="634.6" text-anchor="start" font-size="16" font-weight="400" fill="#4B5563">[all checks pass]</text>
@@ -57,9 +57,9 @@
 <rect x="408.5" y="637" width="153" height="26" rx="6" fill="#FFFFFF"/>
 <text x="485.0" y="655.6" text-anchor="middle" font-size="16" font-weight="700" fill="#0D9488">10  merge allowed</text>
 <polyline points="40,688 1160,688" fill="none" stroke="#4B5563" stroke-width="2" stroke-dasharray="8 8"/>
-<text x="110" y="712.6" text-anchor="start" font-size="16" font-weight="400" fill="#4B5563">[missing, unaudited or drifted]</text>
+<text x="110" y="712.6" text-anchor="start" font-size="16" font-weight="400" fill="#4B5563">[missing, unaudited, drifted or rule broken]</text>
 <polyline points="830,742 140,742" fill="none" stroke="#DC2626" stroke-width="3" stroke-linejoin="round" stroke-dasharray="12 8" marker-end="url(#mDC2626)"/>
 <rect x="346.0" y="713" width="278" height="26" rx="6" fill="#FFFFFF"/>
 <text x="485.0" y="731.6" text-anchor="middle" font-size="16" font-weight="700" fill="#DC2626">11  refused: back to the builder</text>
-<text x="40" y="805.6" text-anchor="start" font-size="19" font-weight="400" fill="#4B5563">The gate reads the policy from the base branch, so a change cannot loosen its own gate.</text>
+<text x="40" y="805.3" text-anchor="start" font-size="18" font-weight="400" fill="#4B5563">The gate reads the policy and the rules from the base branch, so a change cannot loosen its own gate.</text>
 </svg>

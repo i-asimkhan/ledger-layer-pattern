@@ -1,6 +1,7 @@
 # The Ledger Layer: Making AI-Era Code Auditable
 
-A design pattern for comprehension debt. Status: **v0.1, a proposal** (see [SPEC.md](SPEC.md)).
+A design pattern for comprehension debt. Latest release: **v0.1, a proposal**. The spec is now at
+**v0.2 (draft)** (see [SPEC.md](SPEC.md) and [CHANGELOG.md](CHANGELOG.md)).
 
 ![The Ledger layer creates the evidence. Audit gives it meaning.](diagrams/exports/01-ledger-layer-architecture.png)
 
@@ -9,6 +10,16 @@ A design pattern for comprehension debt. Status: **v0.1, a proposal** (see [SPEC
 > "Ledger" here means a record of decisions kept with the code. It is not a blockchain.
 
 Article: link added on publication.
+
+### What's new in v0.2 (draft)
+
+v0.2 answers gaps raised in the r/softwarearchitecture discussion (Nov 2026). It is a **draft**; the latest release
+is still v0.1.
+
+- **Full and light records.** Only a change that makes a new decision needs a full record.
+- **Conformance**, a fourth audit check: accepted decisions can carry machine-checkable rules, read from the base branch.
+- **A glossary**, pinned by each record, so the meaning of a record can be reconstructed later ([GLOSSARY.md](GLOSSARY.md)).
+- This reduces drift; it does not prove meaning is preserved. The open items are in [SPEC.md](SPEC.md) section 11.
 
 > A personal project, made on my own time. Views are my own and do not describe or represent any employer.
 
@@ -60,11 +71,12 @@ The rules, in short (the normative version is [SPEC.md](SPEC.md)):
 4. The record carries a hash of the change, so the code and the record cannot drift apart unnoticed.
 5. The gate refuses a change that has no signed, audited record that still matches the code.
 
-### The three audit checks
+### The four audit checks
 
 | Check | What it asks | How |
 |---|---|---|
 | **Consistency** | Does the code match the signed record? | Automatic, from the pinned change hash |
+| **Conformance** | Does the code obey decisions already accepted? | Automatic, from rules on the accepted records, read from the base branch (v0.2) |
 | **Comprehension** | Can the builder explain the change? | The auditor asks for an "explain-back" in the builder's own words; recorded; required for hard and irreversible changes, optional (or sampled) for easy ones |
 | **Behaviour** | Does the system hold up? | Independent stress and adversarial testing |
 
@@ -82,9 +94,9 @@ required checks. This is the default policy ([SPEC.md](SPEC.md) section 7.3), an
 
 | Reversibility | Required checks |
 |---|---|
-| Easy to undo | Consistency |
-| Hard to undo | Consistency, explain-back |
-| Cannot be undone | Consistency, explain-back, independent stress test |
+| Easy to undo | Consistency, conformance |
+| Hard to undo | Consistency, conformance, explain-back |
+| Cannot be undone | Consistency, conformance, explain-back, independent stress test |
 
 ## End to end, with people
 
@@ -126,11 +138,11 @@ switch it off.
 cd reference-implementation
 pip install -e ".[test]"
 python walkthrough.py        # a 60-second scripted walkthrough
-pytest                       # 14 tests
+pytest                       # 25 tests
 ```
 
-Use the gate in a pull request workflow. The action is [action.yml](action.yml) (the `v0.1` tag exists
-once the first release is made):
+Use the gate in a pull request workflow. The action is [action.yml](action.yml) (pin it to the `v0.1`
+release tag, or to a commit SHA):
 
 ```yaml
 on: pull_request
@@ -149,11 +161,13 @@ Sample output (from the walkthrough): [failing](docs/demo-output/failing.txt),
 
 | Path | What it holds |
 |---|---|
-| [SPEC.md](SPEC.md) | The pattern as a short standard (MUST / SHOULD / MAY), v0.1 |
+| [SPEC.md](SPEC.md) | The pattern as a short standard (MUST / SHOULD / MAY), v0.2 draft |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in v0.2, and why |
+| [GLOSSARY.md](GLOSSARY.md) | The terms the pattern uses, as a worked example of a project glossary |
 | [FAQ.md](FAQ.md) | "Isn't this just ADRs?", "Isn't this code review?", "Won't it slow us down?", and more |
 | [COMPARISON.md](COMPARISON.md) | How this differs from ADRs, code review, change-management controls, IV&V and the intent ledger |
 | [diagrams/](diagrams/) | draw.io sources, with PNG and SVG exports |
-| [templates/](templates/) | A decision record template and an audit note template |
+| [templates/](templates/) | Full and light record templates, and an audit note template |
 | [examples/](examples/) | Three fictional records |
 | [reference-implementation/](reference-implementation/) | The `ledger` CLI, the gate, the demo app and the tests |
 | [action.yml](action.yml) | The gate as a reusable GitHub Action |
@@ -176,7 +190,7 @@ Questions I would like answered:
 5. **What already does part of this?** Practices, standards or tools I should credit or compare against.
 6. **What would make the Ledger layer cheap to adopt** in the tools you already use?
 
-How to join, once the repository is public: use **GitHub Discussions** for open questions and ideas, and
+How to join: use **GitHub Discussions** for open questions and ideas, and
 **issues** for specific proposals, spec changes and bugs (templates are provided). Pull requests to the spec,
 the FAQ and the comparison table are welcome.
 
