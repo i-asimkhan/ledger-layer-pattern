@@ -1,7 +1,8 @@
 # The Ledger Layer: Making AI-Era Code Auditable
 
-A design pattern for comprehension debt. Latest release: **v0.1, a proposal**. The spec is now at
-**v0.2 (draft)** (see [SPEC.md](SPEC.md) and [CHANGELOG.md](CHANGELOG.md)).
+A design pattern for comprehension debt: a proposal for making AI-era code auditable (see [SPEC.md](SPEC.md)).
+For each release and what changed in it, see the [CHANGELOG](CHANGELOG.md) and the
+[Releases page](https://github.com/i-asimkhan/ledger-layer-pattern/releases).
 
 ![The Ledger layer creates the evidence. Audit gives it meaning.](diagrams/exports/01-ledger-layer-architecture.png)
 
@@ -10,16 +11,6 @@ A design pattern for comprehension debt. Latest release: **v0.1, a proposal**. T
 > "Ledger" here means a record of decisions kept with the code. It is not a blockchain.
 
 Article: link added on publication.
-
-### What's new in v0.2 (draft)
-
-v0.2 answers gaps raised in the r/softwarearchitecture discussion (Nov 2026). It is a **draft**; the latest release
-is still v0.1.
-
-- **Full and light records.** Only a change that makes a new decision needs a full record.
-- **Conformance**, a fourth audit check: accepted decisions can carry machine-checkable rules, read from the base branch.
-- **A glossary**, pinned by each record, so the meaning of a record can be reconstructed later ([GLOSSARY.md](GLOSSARY.md)).
-- This reduces drift; it does not prove meaning is preserved. The open items are in [SPEC.md](SPEC.md) section 11.
 
 > A personal project, made on my own time. Views are my own and do not describe or represent any employer.
 
@@ -161,7 +152,7 @@ Sample output (from the walkthrough): [failing](docs/demo-output/failing.txt),
 
 | Path | What it holds |
 |---|---|
-| [SPEC.md](SPEC.md) | The pattern as a short standard (MUST / SHOULD / MAY), v0.2 draft |
+| [SPEC.md](SPEC.md) | The pattern as a short standard (MUST / SHOULD / MAY) |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in v0.2, and why |
 | [GLOSSARY.md](GLOSSARY.md) | The terms the pattern uses, as a worked example of a project glossary |
 | [FAQ.md](FAQ.md) | "Isn't this just ADRs?", "Isn't this code review?", "Won't it slow us down?", and more |

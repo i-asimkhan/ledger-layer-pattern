@@ -1,6 +1,6 @@
 # The Ledger layer and audit layer: specification
 
-**Version 0.2 (draft).** This is a proposal. It is not a standard issued by any body. Changes since v0.1 are in
+**Version 0.2.** This is a proposal. It is not a standard issued by any body. Changes since v0.1 are in
 [CHANGELOG.md](CHANGELOG.md).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as described in
