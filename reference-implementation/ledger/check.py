@@ -1,4 +1,5 @@
 """Step 3, the gate: a change passes only with a signed, audited record that still matches the code."""
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -60,6 +61,64 @@ def altered_records(root: Path, base: str, records_dir: str) -> list:
     return findings
 
 
+HEADING = re.compile(r"(?m)^##\s+(.+?)\s*$")       # a "## term" entry in GLOSSARY.md
+LINT_SKIP = {"TODO"}                               # template placeholder, never a domain term
+
+
+def glossary_terms(text: str) -> dict:
+    """Map each '## term' heading (lowercased) to the text of its entry, for comparison."""
+    terms, name, body = {}, None, []
+    for line in text.splitlines():
+        m = HEADING.match(line)
+        if m:
+            if name is not None:
+                terms[name] = "\n".join(body).strip()   # ignore trailing blank lines between entries
+            name, body = m.group(1).strip().lower(), []
+        elif name is not None:
+            body.append(line)
+    if name is not None:
+        terms[name] = "\n".join(body).strip()
+    return terms
+
+
+def defined_terms(root: Path):
+    """The set of terms GLOSSARY.md defines, or None if the project has no glossary."""
+    f = Path(root) / "GLOSSARY.md"
+    return set(glossary_terms(f.read_text(encoding="utf-8"))) if f.is_file() else None
+
+
+def undefined_terms(body: str, introduced, defined: set) -> list:
+    """Terms a record uses that the glossary does not define: terms_introduced, backticked words, all-caps
+    abbreviations. A deterministic lint for warnings only (SPEC 6.6)."""
+    cands = set(introduced or [])
+    cands |= set(re.findall(r"`([A-Za-z][A-Za-z ]*)`", body))     # backticked words/phrases, not paths or code
+    cands |= {t for t in re.findall(r"\b[A-Z]{2,}\b", body) if t not in LINT_SKIP}
+    return sorted({c.strip() for c in cands if c.strip() and " ".join(c.lower().split()) not in defined})
+
+
+def glossary_findings(root: Path, base: str, changed: list, records: list) -> list:
+    """SPEC 10.4: a change to GLOSSARY.md is refused unless a full record lists each added or changed term in
+    terms_introduced. The glossary is otherwise policy-ignored, so this runs on its own."""
+    if "GLOSSARY.md" not in changed:
+        return []
+    head = glossary_terms((Path(root) / "GLOSSARY.md").read_text(encoding="utf-8"))
+    show = subprocess.run(["git", "-C", str(root), "show", f"{base}:./GLOSSARY.md"],
+                          capture_output=True, text=True, encoding="utf-8")
+    old = glossary_terms(show.stdout) if show.returncode == 0 else {}
+    touched = {t for t in head if t not in old or head[t] != old[t]}
+    if not touched:
+        return []
+    introduced = {str(t).strip().lower() for r in records
+                  if r.meta.get("kind", "full") == "full" and "GLOSSARY.md" in (r.meta.get("covers") or [])
+                  for t in (r.meta.get("terms_introduced") or [])}
+    missing = sorted(t for t in touched if t not in introduced)
+    if missing:
+        return [Finding("GLOSSARY.md", problems=[
+            "GLOSSARY.md changed, but no full record lists these terms in terms_introduced; old entries are "
+            "superseded, not edited (SPEC 10.4, 10.5): " + ", ".join(missing)])]
+    return [Finding("GLOSSARY.md")]
+
+
 def verify_record(root: Path, policy: Policy, rec: Record, accepted=()):
     """Return (problems, warnings) for one record. `accepted` holds the ids accepted on the base branch."""
     m, problems, warnings = rec.meta, [], []
@@ -94,6 +153,11 @@ def verify_record(root: Path, policy: Policy, rec: Record, accepted=()):
                         "after the glossary settles (squash-merge repos rely on this, SPEC 10.6)")
     if m.get("drafted_by") != "human" and m.get("edited_by_builder") is False:
         (problems if policy.zero_edit == "fail" else warnings).append("the builder signed the drafted record with zero edits")
+    defined = defined_terms(root)
+    if defined is not None:
+        undefined = undefined_terms(rec.body, m.get("terms_introduced"), defined)
+        if undefined:
+            warnings.append("terms not defined in GLOSSARY.md (SPEC 6.6): " + ", ".join(undefined))
     return problems, warnings
 
 
@@ -108,6 +172,7 @@ def check(root: Path, base: str) -> list:
     changed = changed_files(root, base)
     broken = violations(root, base_records, changed)  # recomputed here: the audit's own result is not trusted
     cache, findings = {}, altered_records(root, base, policy.records_dir)
+    findings += glossary_findings(root, base, changed, records)
     for path in changed:
         if policy.ignored(path):
             if path in broken:

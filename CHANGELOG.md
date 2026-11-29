@@ -21,6 +21,8 @@ signs.
 - **A glossary**, pinned by each record, with rules to protect it (SPEC section 10).
 - **Open items** (SPEC section 11). These changes reduce drift; they do not prove that meaning is preserved.
 - `GLOSSARY.md`, a light record template and new FAQ answers.
+- Glossary guards in the gate: a change to `GLOSSARY.md` is refused unless a full record lists each added or changed
+  term (10.4), and a record using terms the glossary does not define is flagged (6.6).
 - Reference implementation: light records, glossary pinning, and one type of conformance rule with an example.
 
 ### Changed

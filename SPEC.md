@@ -188,14 +188,16 @@ machine-checkable.
 
 9.2 The reference implementation in this repository is an illustration, not a complete implementation. It supports
 light records, pins the glossary hash, and has one type of conformance rule: a forbidden Python import. Its gate reads
-rules from the base branch, and refuses changes to the text, status or rules of accepted records. It does **not**:
+rules from the base branch, and refuses changes to the text, status or rules of accepted records. It warns on record
+terms that are not in the glossary (6.6), and refuses a change to GLOSSARY.md that no full record accounts for (10.4).
+It does **not**:
 
 - find imports made dynamically, or rules in any other language;
 - support superseding a record, so a rule in the demo cannot be retired;
 - audit a new record that covers none of the changed files;
-- control changes to the glossary (10.4, 10.5), or check for undefined terms (6.6). It does refuse a change whose
-  record pins a glossary version other than the one being merged (10.6), but it cannot guarantee that versions pinned
-  by earlier merges stay retrievable if history is rewritten;
+- confirm that a glossary edit supersedes rather than edits an old entry (10.5), or audit the glossary record (the
+  demo policy ignores `.md`): it only checks that a full record lists each added or changed term;
+- guarantee that glossary versions pinned by earlier merges stay retrievable if history is rewritten (10.6);
 - judge whether a light record really makes no new decision (5.7), which is the auditor's job;
 - propose diagram updates (3.2b), or verify who signed (4.4).
 
