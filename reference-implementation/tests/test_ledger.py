@@ -263,6 +263,52 @@ def test_light_record(repo):
     assert any("9999" in p for p in problems) and any("cannot introduce" in p for p in problems)
 
 
+def _audited_record_for_model(repo, body):
+    """A hard-level record covering MODEL, with a custom body, attested and audited (for the lint tests)."""
+    commit_change(repo, MODEL, "import math\n")
+    policy = Policy.load(repo)
+    rec = draft_mod.draft(repo, policy, [MODEL], "A model change")
+    rec.body = body
+    rec.save()
+    audit_mod.attest(repo, rec, "Avery Builder")
+    audit_mod.audit(repo, policy, Record.load(rec.path), "Sam Auditor", "Builder explained it.")
+    return result(repo)[MODEL]
+
+
+def test_undefined_terms_warn_not_fail(repo):
+    f = _audited_record_for_model(repo, "# A model change\n\n## Decision\n\nRoute prices through the `widget "
+                                        "catalogue` and the ACL.\n")
+    assert f.ok  # SPEC 6.6 is a warning, not a gate failure
+    assert any("widget catalogue" in w and "ACL" in w for w in f.warnings)
+
+
+def test_defined_terms_do_not_warn(repo):
+    f = _audited_record_for_model(repo, "# A model change\n\n## Decision\n\nPrices stay in the `model layer`, "
+                                        "never the `view layer`.\n")
+    assert f.ok and not any("not defined" in w for w in f.warnings)
+
+
+def test_glossary_change_needs_a_full_record_listing_the_term(repo):
+    g = repo / "GLOSSARY.md"
+    commit_change(repo, "GLOSSARY.md",
+                  g.read_text(encoding="utf-8") + "\n## order total\n\n- **definition:** the sum due.\n")
+    f = result(repo)["GLOSSARY.md"]
+    assert not f.ok and any("order total" in p for p in f.problems)
+
+
+def test_glossary_change_with_a_full_record_passes(repo):
+    g = repo / "GLOSSARY.md"
+    policy = Policy.load(repo)
+    g.write_text(g.read_text(encoding="utf-8") + "\n## order total\n\n- **definition:** the sum due.\n",
+                 encoding="utf-8")
+    rec = draft_mod.draft(repo, policy, ["GLOSSARY.md"], "Define order total")
+    rec.meta["terms_introduced"] = ["order total"]
+    rec.save()
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "add a term with a full record")
+    assert result(repo)["GLOSSARY.md"].ok
+
+
 def test_gate_refuses_a_glossary_pin_lost_to_squash_merge(repo):
     """Squash-merge can drop a glossary version pinned mid-PR, so the pin must equal the merged GLOSSARY.md."""
     commit_change(repo, VIEW, "# changed\n")
