@@ -193,8 +193,9 @@ rules from the base branch, and refuses changes to the text, status or rules of 
 - find imports made dynamically, or rules in any other language;
 - support superseding a record, so a rule in the demo cannot be retired;
 - audit a new record that covers none of the changed files;
-- control changes to the glossary (10.4, 10.5), check for undefined terms (6.6), or check that a pinned glossary
-  version can still be retrieved (10.6);
+- control changes to the glossary (10.4, 10.5), or check for undefined terms (6.6). It does refuse a change whose
+  record pins a glossary version other than the one being merged (10.6), but it cannot guarantee that versions pinned
+  by earlier merges stay retrievable if history is rewritten;
 - judge whether a light record really makes no new decision (5.7), which is the auditor's job;
 - propose diagram updates (3.2b), or verify who signed (4.4).
 
@@ -233,7 +234,10 @@ NOT be circular or rely on shorthand.
 alongside the change hash. Old records then keep their original meanings. A hash only identifies a version; it cannot
 bring that version back. So every pinned version of the code and the glossary MUST stay retrievable, normally through
 version control history. A team that squashes or rewrites history MUST make sure pinned versions survive. The same
-applies when two branches change the glossary at once.
+applies when two branches change the glossary at once. To this end the gate MUST refuse a change whose record pins a
+glossary version other than the GLOSSARY.md being merged, so the pinned version is the one that enters history; the
+builder re-attests after the glossary settles. In a repository that squash-merges and deletes branches, this check is
+what stops a version pinned mid-change from being lost.
 
 10.7 Where an explain-back is performed, the auditor MUST also confirm that the record's meaning can be reconstructed
 from the record and the pinned glossary alone, without the session that produced them. Easy changes that skip the

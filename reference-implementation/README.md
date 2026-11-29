@@ -81,7 +81,7 @@ shows the workflow. Notes:
 ## Tests
 
 ```bash
-pytest        # 25 tests
+pytest        # 26 tests
 ```
 
 They cover the policy, the hash, and the gate: missing record, unattested, unaudited, passing flow, drift,
@@ -99,9 +99,9 @@ or remove an accepted rule, light records and the pinned glossary.
   record that covers none of the changed files, so a pull request could add an unaudited rule. Use code owners or
   repository rules to protect `records/`.
 - The demo can't supersede a record, so its rule can't be retired.
-- Nothing controls changes to the glossary, checks for undefined terms, or confirms that a pinned glossary version can
-  still be retrieved. The demo policy also ignores `.md` files, so glossary edits don't need a record there. SPEC 10.4
-  says they should.
+- The gate refuses a change whose record pins a glossary version other than the GLOSSARY.md being merged, so a version
+  pinned mid-change is not lost to a squash merge. It still does not control glossary changes or check for undefined
+  terms. The demo policy also ignores `.md` files, so glossary edits don't need a record there. SPEC 10.4 says they should.
 - **The demo does not draft diagrams.** The Ledger drafts the record, links the spec and hashes the change. It does
   not propose diagram updates (SPEC 3.2b).
 - It checks files in the repository. It cannot see operations, credentials or infrastructure.

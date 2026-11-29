@@ -263,6 +263,16 @@ def test_light_record(repo):
     assert any("9999" in p for p in problems) and any("cannot introduce" in p for p in problems)
 
 
+def test_gate_refuses_a_glossary_pin_lost_to_squash_merge(repo):
+    """Squash-merge can drop a glossary version pinned mid-PR, so the pin must equal the merged GLOSSARY.md."""
+    commit_change(repo, VIEW, "# changed\n")
+    full_flow(repo, [VIEW])
+    assert result(repo)[VIEW].ok
+    commit_change(repo, "GLOSSARY.md",
+                  (repo / "GLOSSARY.md").read_text(encoding="utf-8") + "\nterm: a late edit, never re-attested.\n")
+    assert any("glossary" in p.lower() for p in result(repo)[VIEW].problems)
+
+
 def test_attest_pins_the_glossary(repo):
     commit_change(repo, VIEW, "# changed\n")
     rec = full_flow(repo, [VIEW])
