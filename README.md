@@ -138,7 +138,7 @@ switch it off.
 cd reference-implementation
 pip install -e ".[test]"
 python walkthrough.py        # a 60-second scripted walkthrough
-pytest                       # 25 tests
+pytest                       # 26 tests
 ```
 
 Use the gate in a pull request workflow. The action is [action.yml](action.yml) (pin it to the `v0.1`

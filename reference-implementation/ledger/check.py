@@ -6,7 +6,7 @@ from pathlib import Path
 from .audit import same_person
 from .conformance import violations
 from .policy import Policy
-from .records import Record, change_hash, load_all
+from .records import Record, change_hash, glossary_hash, load_all
 
 
 @dataclass
@@ -88,6 +88,10 @@ def verify_record(root: Path, policy: Policy, rec: Record, accepted=()):
                 problems.append(f"'{level}' changes require the '{name}' check, and it is missing")
     if m.get("change_hash") != change_hash(root, m.get("covers", [])):
         problems.append("the record and the code have drifted: the change hash no longer matches")
+    pinned = m.get("glossary_hash")
+    if pinned is not None and pinned != glossary_hash(root):
+        problems.append("the record pins a glossary version other than the GLOSSARY.md being merged: re-attest "
+                        "after the glossary settles (squash-merge repos rely on this, SPEC 10.6)")
     if m.get("drafted_by") != "human" and m.get("edited_by_builder") is False:
         (problems if policy.zero_edit == "fail" else warnings).append("the builder signed the drafted record with zero edits")
     return problems, warnings
