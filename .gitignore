@@ -6,3 +6,7 @@ venv/
 *.egg-info/
 build/
 dist/
+
+# Internal working notes — never part of the public repo
+DECISIONS.md
+HANDOFF*.md
