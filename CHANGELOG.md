@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.2 (draft, not yet released)
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/): new work lands under **Unreleased**, and on each tag that
+section is renamed to the version and date. The GitHub release notes for a version are this file's section for it.
+
+## [Unreleased]
+
+Nothing yet.
+
+## [0.2] - 2026-11-29
 
 These changes come from the [r/softwarearchitecture discussion](https://www.reddit.com/r/softwarearchitecture/s/NJUTSfpb6P) (Nov 2026), where readers found real gaps in
 v0.1. Thank you. The core has not changed: the Ledger layer creates the evidence, audit gives it meaning, and a person
@@ -40,7 +48,11 @@ signs.
 
 - Records accepted under v0.1 stay valid and count as full records. Don't edit them to add the new fields.
 
-## v0.1 (Nov 22, 2026)
+## [0.1] - 2026-11-22
 
 First public proposal: the Ledger layer, attestation, the gate, three audit checks, and audit depth set by how hard a
 change is to undo.
+
+[Unreleased]: https://github.com/i-asimkhan/ledger-layer-pattern/compare/v0.2...HEAD
+[0.2]: https://github.com/i-asimkhan/ledger-layer-pattern/compare/v0.1...v0.2
+[0.1]: https://github.com/i-asimkhan/ledger-layer-pattern/releases/tag/v0.1
